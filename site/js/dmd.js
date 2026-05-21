@@ -1,9 +1,12 @@
 // dmd.js
-// DOOM-themed dot-matrix display. Everything — the live DOOM feed, the logo,
-// hellfire, the scrolling marquee — is rendered as a grid of glowing dots,
-// like a real pinball DMD. We can't read DOOM's internal state (health, ammo,
-// the face), so the "live" content is the emulator's own rendered output,
-// grabbed from the playfield and dotified here.
+// DOOM-themed dot-matrix display. The live DOOM feed, the logo, hellfire and
+// the scrolling marquee are all rendered as a grid of glowing dots, like a
+// real pinball DMD. We can't read DOOM's internals (health, ammo, the face),
+// so the "live" content is the emulator's own rendered output, grabbed from
+// the playfield and dotified here.
+//
+// Renders every animation frame (~60fps). The dots are drawn batched — one
+// fill() per brightness level instead of one per dot — so it stays fluid.
 
 import { subscribe } from './net.js';
 import { createFire } from './fire.js';
@@ -58,32 +61,33 @@ export function start() {
   const feed = new Image();
   let lastShot = '';
   let snap = { running: false, booted: false, seconds: 0, shot: null };
-  subscribe((s) => { snap = s; });
+  subscribe((s) => { snap = s; }, 170);
 
   // fit a w:h image into a region, centered
-  function blit(img, rw, rh, dy, scale) {
+  function blit(img, rw, rh, scale) {
     const a = img.naturalWidth / img.naturalHeight;
     let h = rh * scale, w = h * a;
     if (w > rw) { w = rw; h = w / a; }
-    sctx.drawImage(img, (rw - w) / 2, dy + (rh - h) / 2, w, h);
+    sctx.drawImage(img, (rw - w) / 2, (rh - h) / 2, w, h);
   }
 
   let marqX = BUF_W;
-  let last = 0;
+  let last = performance.now();
+  let fireAcc = 0;
 
-  function frame() {
+  function frame(dt) {
     // --- build the low-res source image -----------------------------------
     sctx.fillStyle = '#000';
     sctx.fillRect(0, 0, BUF_W, BUF_H);
 
-    const live = snap.running && snap.shot;
-    if (live) {
+    if (snap.running && snap.shot) {
       if (snap.shot !== lastShot) { feed.src = snap.shot; lastShot = snap.shot; }
-      if (feed.complete && feed.naturalWidth) blit(feed, BUF_W, CONTENT_H, 0, 1);
+      if (feed.complete && feed.naturalWidth) blit(feed, BUF_W, CONTENT_H, 1);
     } else {
-      fire.step();
+      fireAcc += dt;
+      while (fireAcc >= 33) { fire.step(); fireAcc -= 33; }
       sctx.drawImage(fireCv, 0, 0, BUF_W, CONTENT_H);
-      if (logo.complete && logo.naturalWidth) blit(logo, BUF_W * 0.94, CONTENT_H, 0, 0.66);
+      if (logo.complete && logo.naturalWidth) blit(logo, BUF_W * 0.94, CONTENT_H, 0.66);
     }
 
     // --- scrolling marquee strip ------------------------------------------
@@ -93,15 +97,17 @@ export function start() {
     sctx.textBaseline = 'middle';
     sctx.fillStyle = '#fff';
     sctx.fillText(MARQUEE, marqX, MARQUEE_Y + MARQUEE_H / 2 + 1);
-    const tw = sctx.measureText(MARQUEE).width;
-    marqX -= 1;
-    if (marqX <= -tw) marqX = BUF_W;
+    marqX -= dt * 0.045;
+    if (marqX <= -sctx.measureText(MARQUEE).width) marqX = BUF_W;
 
     // --- dotify into the visible panel ------------------------------------
+    // one Path2D per brightness level -> one fill() each (fast)
     const px = sctx.getImageData(0, 0, BUF_W, BUF_H).data;
     ctx.fillStyle = '#0a0400';
     ctx.fillRect(0, 0, cw, ch);
     const r = cell * 0.42;
+    const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    const halo = new Path2D();
     for (let y = 0; y < BUF_H; y++) {
       for (let x = 0; x < BUF_W; x++) {
         const i = (y * BUF_W + x) * 4;
@@ -109,27 +115,30 @@ export function start() {
         const lvl = lum <= 0.05 ? 0 : lum < 0.3 ? 1 : lum < 0.55 ? 2 : lum < 0.8 ? 3 : 4;
         const cx = ox + x * cell + cell / 2;
         const cy = oy + y * cell + cell / 2;
+        const rr = lvl === 0 ? r * 0.4 : r;
+        paths[lvl].moveTo(cx + rr, cy);
+        paths[lvl].arc(cx, cy, rr, 0, 6.283);
         if (lvl >= 3) {
-          ctx.globalAlpha = 0.2;
-          ctx.fillStyle = LEVELS[4];
-          ctx.beginPath();
-          ctx.arc(cx, cy, r * 2, 0, 6.283);
-          ctx.fill();
-          ctx.globalAlpha = 1;
+          halo.moveTo(cx + r * 2, cy);
+          halo.arc(cx, cy, r * 2, 0, 6.283);
         }
-        ctx.fillStyle = LEVELS[lvl];
-        ctx.beginPath();
-        ctx.arc(cx, cy, lvl === 0 ? r * 0.4 : r, 0, 6.283);
-        ctx.fill();
       }
+    }
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = LEVELS[4];
+    ctx.fill(halo);
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = LEVELS[i];
+      ctx.fill(paths[i]);
     }
   }
 
   function loop(t) {
     requestAnimationFrame(loop);
-    if (t - last < 32) return;   // ~30fps
+    const dt = Math.min(t - last, 100);
     last = t;
-    frame();
+    frame(dt);
   }
   requestAnimationFrame(loop);
 }

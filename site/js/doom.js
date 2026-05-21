@@ -41,7 +41,7 @@ export function start() {
   }
 
   // --- broadcast a live signal to the other screens -----------------------
-  const push = publisher();
+  const push = publisher(160);   // ~5fps so the DMD feed stays fluid
   const startedAt = Date.now();
   const grab = document.createElement('canvas');
   grab.width = 256;
@@ -70,5 +70,5 @@ export function start() {
       ts: Date.now(),
     });
   }
-  setInterval(broadcast, 550);
+  setInterval(broadcast, 200);
 }
