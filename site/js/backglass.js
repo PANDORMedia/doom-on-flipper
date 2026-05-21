@@ -16,7 +16,7 @@ export function start() {
   root.innerHTML = `
     <canvas class="fire-bg" id="bg-fire"></canvas>
     <div class="bg-wrap">
-      <div class="doom-logo doom-logo-xl">DOOM</div>
+      <img class="bg-logo" src="doom-logo.png" alt="DOOM">
       <div class="bg-sub">KNEE-DEEP IN THE DEAD</div>
       <div class="feed-frame feed-frame-xl">
         <img id="bg-feed" alt="">

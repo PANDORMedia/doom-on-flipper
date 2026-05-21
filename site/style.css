@@ -16,18 +16,7 @@ body[data-screen="dmd"] #dmd-screen { display: block; }
 body[data-screen="backglass"] #playfield-screen { display: none; }
 body[data-screen="backglass"] #backglass-screen { display: block; }
 
-.fire-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
-
-/* the DOOM wordmark */
-.doom-logo {
-  font-family: "Press Start 2P", monospace;
-  font-size: clamp(40px, 12vh, 150px);
-  color: var(--red); letter-spacing: 0.06em; line-height: 1;
-  text-shadow:
-    0 0 1.4vh var(--red), 0 0 5vh #ff5a2b,
-    0.5vh 0.5vh 0 #5a0a00, 1vh 1vh 0 #260400;
-}
-.doom-logo-xl { font-size: clamp(64px, 22vh, 280px); }
+.fire-bg, #pf-fire { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
 
 /* ===================== PLAYFIELD ======================================== */
 
@@ -69,31 +58,10 @@ body[data-screen="backglass"] #backglass-screen { display: block; }
   text-align: center; padding: 0.7vh 0;
 }
 
-/* ===================== DMD ============================================== */
+/* ===================== DMD (dot-matrix display) ========================= */
 
-.doom-wrap {
-  position: fixed; inset: 0; z-index: 1;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 3vh;
-}
-.doom-status {
-  font-size: clamp(12px, 3vh, 36px); color: #ff8a3d;
-  letter-spacing: 0.14em; text-shadow: 0 0 2vh #ff3a00;
-}
-.doom-status.live { color: var(--red); text-shadow: 0 0 3vh var(--red); }
-.doom-marquee {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 2;
-  overflow: hidden; white-space: nowrap;
-  background: rgba(20, 3, 0, 0.78); border-top: 0.3vh solid var(--red-dim);
-  padding: 1.4vh 0;
-}
-.doom-marquee-track {
-  display: inline-block; padding-left: 100%;
-  font-size: clamp(12px, 3vh, 34px); color: var(--red);
-  text-shadow: 0 0 2vh var(--red); letter-spacing: 0.1em;
-  animation: doomMarquee 22s linear infinite;
-}
-@keyframes doomMarquee { to { transform: translateX(-100%); } }
+#dmd-screen { background: #0a0400; }
+#dmd-canvas { display: block; width: 100vw; height: 100vh; }
 
 /* ===================== BACKGLASS ======================================== */
 
@@ -101,6 +69,10 @@ body[data-screen="backglass"] #backglass-screen { display: block; }
   position: fixed; inset: 0; z-index: 1;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2.4vh;
+}
+.bg-logo {
+  width: min(58vw, 74vh); height: auto; z-index: 1;
+  filter: drop-shadow(0 0 2vh #ff3a00) drop-shadow(0 0 6vh #ff2b1d);
 }
 .bg-sub {
   font-size: clamp(12px, 2.8vh, 32px); color: #ff8a3d;

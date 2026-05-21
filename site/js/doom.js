@@ -28,7 +28,9 @@ export function start() {
         kiosk: true,
         autoStart: true,
         noCloud: true,
-        noSocialLinks: true,
+        mouseCapture: false,     // no "click to capture mouse" overlay
+        renderBackend: 'canvas', // 2d canvas — readable by toDataURL for the live feed
+        renderAspect: '4/3',     // fill the 4:3 #dos box, no inner letterbox
         backend: 'dosbox',
       });
     } catch (e) {
