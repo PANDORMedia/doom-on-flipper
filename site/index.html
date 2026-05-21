@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM on Flipper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+</head>
+<body>
+
+  <!-- playfield: real DOOM -->
+  <div id="playfield-screen">
+    <canvas id="pf-fire"></canvas>
+    <div id="dos"></div>
+    <div id="pf-tag">DOOM &mdash; FLIPHETIC CABINET</div>
+  </div>
+
+  <!-- dmd + backglass: built by their modules -->
+  <div id="dmd-screen"></div>
+  <div id="backglass-screen"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

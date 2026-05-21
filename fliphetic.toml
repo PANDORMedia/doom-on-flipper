@@ -1,0 +1,21 @@
+[app]
+id          = "doom-on-flipper"
+name        = "DOOM on Flipper"
+authors     = ["PANDOR Media"]
+description = "Yes, the pinball cabinet runs DOOM. Real DOOM (js-dos) on the playfield, hellfire-themed DMD and backglass that pull a live signal from the game."
+
+[deploy]
+strategy = "branch"
+ref      = "main"
+
+# One nginx service serves all three screens; the page reads ?screen=.
+[screens]
+playfield = { service = "game", port = 80 }
+backglass = { service = "game", port = 80, path = "/?screen=backglass" }
+dmd       = { service = "game", port = 80, path = "/?screen=dmd" }
+
+[compose]
+file = "deploy/docker-compose.yml"
+ready_timeout = 40
+
+# No [esp32]: this is a gag app, the keyboard drives DOOM.
